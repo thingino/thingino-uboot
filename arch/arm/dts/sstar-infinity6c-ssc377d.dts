@@ -15,3 +15,15 @@
 		reg = <0x20000000 0x8000000>;
 	};
 };
+
+&emac {
+	status = "okay";
+};
+
+&ephy_mdio {
+	status = "okay";
+};
+
+&sdmmc {
+	status = "okay";
+};

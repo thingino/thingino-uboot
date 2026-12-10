@@ -1,2 +1,4 @@
 #include <configs/sstar_infinity6c_defconfig>
 CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc377-tapo-c120"
+# The C120 has no Ethernet: its Wi-Fi is a USB dongle U-Boot does not drive
+# CONFIG_NET is not set
