@@ -13,6 +13,7 @@
 
 	aliases {
 		serial0 = &uart0;
+		spi0 = &fsp;
 	};
 
 	chosen {
@@ -30,6 +31,28 @@
 		#size-cells = <1>;
 		ranges;
 		bootph-all;
+
+		/*
+		 * The boot NOR: the FSP sequencer, the QSPI bank's chip
+		 * select, and the XIU window the boot chain maps it at.
+		 */
+		fsp: spi@1f002c00 {
+			compatible = "sstar,infinity6c-fsp-qspi";
+			reg = <0x1f002c00 0x200>,
+			      <0x1f002e00 0x200>,
+			      <0x14000000 0x1000000>;
+			reg-names = "fsp", "qspi", "xiu";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			bootph-all;
+
+			flash@0 {
+				compatible = "jedec,spi-nor";
+				reg = <0>;
+				spi-max-frequency = <86000000>;
+				bootph-all;
+			};
+		};
 
 		uart0: serial@1f221000 {
 			compatible = "ns16550a";
