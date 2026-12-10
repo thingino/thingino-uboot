@@ -541,6 +541,15 @@ config SPI_SIFIVE
 
 	  The SiFive SPI controller driver is found on various SiFive SoCs.
 
+config SSTAR_FSP_QSPI
+	bool "SigmaStar FSP-QSPI SPI NOR controller"
+	depends on ARCH_SSTAR
+	select SPI_MEM
+	help
+	  The boot SPI NOR controller of the SigmaStar Infinity6C: a
+	  sequencer for any SPI NOR command, with reads through the
+	  memory-mapped XIU window.
+
 config SOFT_SPI
 	bool "Soft SPI driver"
 	help
