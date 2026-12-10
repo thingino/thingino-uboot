@@ -2,3 +2,9 @@
 CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc377-tapo-c120"
 # The C120 has no Ethernet: its Wi-Fi is a USB dongle U-Boot does not drive
 # CONFIG_NET is not set
+# Boot on its own: OpenIPC's bootcmd when the environment has none, 1 s to stop it
+CONFIG_BOOTDELAY=1
+CONFIG_USE_BOOTCOMMAND=y
+CONFIG_BOOTCOMMAND="sf probe 0; sf read 0x21000000 0x50000 0x200000; bootm 0x21000000"
+# What OpenIPC U-Boot left in the EMAC, as Thingino on this board expects
+CONFIG_SSTAR_DEFAULT_ETHADDR="00:00:23:34:45:66"

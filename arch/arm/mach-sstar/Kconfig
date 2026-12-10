@@ -12,4 +12,16 @@ config SYS_SOC
 config SYS_CONFIG_NAME
 	default "sstar-infinity6c"
 
+config SSTAR_DEFAULT_ETHADDR
+	string "The EMAC's address when the environment has none"
+	default ""
+	help
+	  The vendor's Linux EMAC driver takes its address from the EMAC's
+	  SA1 registers as the bootloader left them. U-Boot leaves the
+	  environment's ethaddr there; without one, a board with Ethernet
+	  gets an address derived from the chip's unique ID, and a board
+	  without gets this one. OpenIPC's U-Boot leaves 00:00:23:34:45:66,
+	  which Thingino recognizes as no real address: a board moving from it
+	  sets that here to keep what its Linux saw.
+
 endif
