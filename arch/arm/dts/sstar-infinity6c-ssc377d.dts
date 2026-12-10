@@ -1,66 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * SigmaStar SSC377D (Infinity6C), the parts U-Boot uses so far. To be replaced
- * by the Linux device tree through dts/upstream once that lands.
+ * SigmaStar SSC377D, 128 MiB (the JL12D2 and qemu-bench's ssc377d machine).
  */
 /dts-v1/;
+
+#include "sstar-infinity6c.dtsi"
 
 / {
 	model = "SigmaStar SSC377D";
 	compatible = "sstar,ssc377d", "sstar,infinity6c";
-	#address-cells = <1>;
-	#size-cells = <1>;
-
-	aliases {
-		serial0 = &uart0;
-		spi0 = &fsp;
-	};
-
-	chosen {
-		stdout-path = "serial0:115200n8";
-	};
 
 	memory@20000000 {
 		device_type = "memory";
 		reg = <0x20000000 0x8000000>;
-	};
-
-	soc {
-		compatible = "simple-bus";
-		#address-cells = <1>;
-		#size-cells = <1>;
-		ranges;
-		bootph-all;
-
-		/*
-		 * The boot NOR: the FSP sequencer, the QSPI bank's chip
-		 * select, and the XIU window the boot chain maps it at.
-		 */
-		fsp: spi@1f002c00 {
-			compatible = "sstar,infinity6c-fsp-qspi";
-			reg = <0x1f002c00 0x200>,
-			      <0x1f002e00 0x200>,
-			      <0x14000000 0x1000000>;
-			reg-names = "fsp", "qspi", "xiu";
-			#address-cells = <1>;
-			#size-cells = <0>;
-			bootph-all;
-
-			flash@0 {
-				compatible = "jedec,spi-nor";
-				reg = <0>;
-				spi-max-frequency = <86000000>;
-				bootph-all;
-			};
-		};
-
-		uart0: serial@1f221000 {
-			compatible = "ns16550a";
-			reg = <0x1f221000 0x100>;
-			reg-shift = <3>;
-			reg-io-width = <4>;
-			clock-frequency = <172000000>;
-			bootph-all;
-		};
 	};
 };

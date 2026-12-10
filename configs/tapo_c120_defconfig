@@ -1,0 +1,2 @@
+#include <configs/sstar_infinity6c_defconfig>
+CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc377-tapo-c120"

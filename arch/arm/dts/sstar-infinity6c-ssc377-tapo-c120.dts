@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * TP-Link Tapo C120: SSC377 with 64 MiB, a 16 MiB XMC XM25QH128C NOR,
+ * Wi-Fi over USB and no Ethernet.
+ */
+/dts-v1/;
+
+#include "sstar-infinity6c.dtsi"
+
+/ {
+	model = "TP-Link Tapo C120";
+	compatible = "tplink,tapo-c120", "sstar,ssc377", "sstar,infinity6c";
+
+	memory@20000000 {
+		device_type = "memory";
+		reg = <0x20000000 0x4000000>;
+	};
+};
