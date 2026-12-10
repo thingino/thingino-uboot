@@ -599,6 +599,23 @@ config MVPP2
 	  This driver supports the network interface units in the
 	  Marvell ARMADA 375, 7K and 8K SoCs.
 
+config SSTAR_EMAC
+	bool "SigmaStar/MStar EMAC support"
+	depends on DM_ETH && ARCH_SSTAR
+	select PHYLIB
+	select DM_MDIO
+	select SYS_HAS_NONCACHED_MEMORY
+	help
+	  The EMAC of the SigmaStar Infinity6C: an AT91RM9200-style Cadence
+	  EMAC with register N at N * 2.
+
+config MDIO_SSTAR_EPHY
+	bool "SigmaStar Infinity6C internal PHY as an MDIO bus"
+	depends on DM_MDIO && ARCH_SSTAR
+	help
+	  The internal 10/100 PHY's registers, memory-mapped in their own
+	  bank, presented as an MDIO bus.
+
 config MACB
 	bool "Cadence MACB/GEM Ethernet Interface"
 	depends on ARM || RISCV
