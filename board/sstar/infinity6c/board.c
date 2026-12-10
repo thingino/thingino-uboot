@@ -68,9 +68,11 @@ int misc_init_r(void)
 	 * With networking the EMAC driver writes it too, when it probes.
 	 */
 	if (eth_env_get_enetaddr("ethaddr", mac)) {
+		printf("EMAC:  %pM -> SA1 ... ", mac);
 		writel(mac[0] | mac[1] << 8 | mac[2] << 16 | mac[3] << 24,
 		       SSTAR_EMAC_SA1B);
 		writel(mac[4] | mac[5] << 8, SSTAR_EMAC_SA1T);
+		printf("ok\n");
 	}
 	return 0;
 }
