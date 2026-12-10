@@ -24,6 +24,12 @@ int dram_init_banksize(void)
 	return fdtdec_setup_memory_banksize();
 }
 
+void enable_caches(void)
+{
+	icache_enable();
+	dcache_enable();
+}
+
 void reset_cpu(void)
 {
 	writel(SSTAR_RESET_KEY, SSTAR_PM_SLEEP_RESET);
