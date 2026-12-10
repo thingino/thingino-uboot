@@ -78,6 +78,12 @@ if MMC
 config MMC_SDHCI_ADMA_HELPERS
 	bool
 
+config MMC_SSTAR_FCIE
+	bool "SigmaStar FCIE5 SD host"
+	depends on DM_MMC && ARCH_SSTAR
+	help
+	  The SD host of the SigmaStar Infinity6C, with its DMA to DRAM.
+
 config MMC_SPI
 	bool "Support for SPI-based MMC controller"
 	depends on DM_SPI
