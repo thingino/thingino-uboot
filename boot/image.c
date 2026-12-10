@@ -52,6 +52,7 @@
 #include <imximage.h>
 #include <relocate.h>
 #include <linux/lzo.h>
+#include <linux/xz.h>
 #include <linux/zstd.h>
 #include <lzma/LzmaTypes.h>
 #include <lzma/LzmaDec.h>
@@ -486,7 +487,18 @@ int image_decomp(int comp, ulong load, ulong image_start, int type,
 		}
 		break;
 	case IH_COMP_LZMA:
-		if (!tools_build() && CONFIG_IS_ENABLED(LZMA)) {
+		/*
+		 * The SigmaStar vendor U-Boot labels .xz data "lzma": take an
+		 * .xz stream as such whatever the header says.
+		 */
+		if (!tools_build() && CONFIG_IS_ENABLED(XZ) && image_len >= 6 &&
+		    !memcmp(image_buf, "\xfd" "7zXZ\0", 6)) {
+			size_t xz_len = unc_len;
+
+			ret = xz_decompress_buf(load_buf, &xz_len, image_buf,
+						image_len);
+			image_len = xz_len;
+		} else if (!tools_build() && CONFIG_IS_ENABLED(LZMA)) {
 			SizeT lzma_len = unc_len;
 
 			ret = lzmaBuffToBuffDecompress(load_buf, &lzma_len,
