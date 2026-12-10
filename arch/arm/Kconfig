@@ -787,6 +787,20 @@ config ARCH_HIGHBANK
 	select SP804_TIMER
 	imply OF_HAS_PRIOR_STAGE
 
+config ARCH_SSTAR
+	bool "SigmaStar Infinity6C"
+	select CPU_V7A
+	select DM
+	select DM_SERIAL
+	select OF_CONTROL
+	select SYS_ARCH_TIMER
+	select SYS_NS16550
+	help
+	  SigmaStar Infinity6C (SSC377, SSC377D, SSC378DE, SSC378QE): a
+	  Cortex-A35 run in AArch32. U-Boot runs after the vendor's IPL and
+	  IPL_CUST, which bring up DDR and load it from the flash partition
+	  table's UBOOT entry.
+
 config ARCH_INTEGRATOR
 	bool "ARM Ltd. Integrator family"
 	select DM
@@ -2364,6 +2378,8 @@ source "arch/arm/mach-exynos/Kconfig"
 source "arch/arm/mach-hpe/gxp/Kconfig"
 
 source "arch/arm/mach-highbank/Kconfig"
+
+source "arch/arm/mach-sstar/Kconfig"
 
 source "arch/arm/mach-histb/Kconfig"
 

@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * SigmaStar SSC377D (Infinity6C), the parts U-Boot uses so far. To be replaced
+ * by the Linux device tree through dts/upstream once that lands.
+ */
+/dts-v1/;
+
+/ {
+	model = "SigmaStar SSC377D";
+	compatible = "sstar,ssc377d", "sstar,infinity6c";
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	aliases {
+		serial0 = &uart0;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@20000000 {
+		device_type = "memory";
+		reg = <0x20000000 0x8000000>;
+	};
+
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		bootph-all;
+
+		uart0: serial@1f221000 {
+			compatible = "ns16550a";
+			reg = <0x1f221000 0x100>;
+			reg-shift = <3>;
+			reg-io-width = <4>;
+			clock-frequency = <172000000>;
+			bootph-all;
+		};
+	};
+};

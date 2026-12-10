@@ -1,0 +1,7 @@
+SIGMASTAR INFINITY6C
+S:	Maintained
+F:	arch/arm/mach-sstar/
+F:	board/sstar/infinity6c/
+F:	include/configs/sstar-infinity6c.h
+F:	configs/sstar_infinity6c_defconfig
+F:	arch/arm/dts/sstar-infinity6c-ssc377d.dts

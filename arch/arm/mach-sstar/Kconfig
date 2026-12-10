@@ -1,0 +1,15 @@
+if ARCH_SSTAR
+
+config SYS_VENDOR
+	default "sstar"
+
+config SYS_BOARD
+	default "infinity6c"
+
+config SYS_SOC
+	default "infinity6c"
+
+config SYS_CONFIG_NAME
+	default "sstar-infinity6c"
+
+endif
