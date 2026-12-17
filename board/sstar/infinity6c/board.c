@@ -65,8 +65,93 @@ void board_quiesce_devices(void)
 		       stale == 1 ? "" : "s");
 }
 
+/*
+ * The EMAC and its internal PHY ("Albany"), as the vendor U-Boot leaves them
+ * (its MHal_EMAC_ClkGen() with CONFIG_ETHERNET_ALBANY). Nothing is clocked
+ * at reset: the MAC core (0x1f343c00, its RIU bank 0x1510 seen 32 bits wide)
+ * stalls the bus on the first access, which is where this U-Boot hung on
+ * an N803 before this ran. Linux's driver relies on all of it too: the
+ * clocks, the EMAC1 bank's RX descriptor mode and RX shift, and the PHY's
+ * analog power-up. Each entry is an 8-bit RIU register: bank, register,
+ * the bits kept, the bits set. On an N803 under the OEM U-Boot every one
+ * of these reads back as this table leaves it.
+ */
+#define SSTAR_RIU8(bank, reg)	(0x1f000000 + (bank) * 0x200 + ((reg) << 1) - ((reg) & 1))
+#define SSTAR_CLKGEN		0x1038
+#define SSTAR_SCGPCTRL		0x1133
+#define SSTAR_EMAC1		0x1511
+#define SSTAR_ALBANY0		0x1518
+#define SSTAR_ALBANY1		0x1519
+#define SSTAR_ALBANY2		0x151a
+
+static const struct { u16 bank; u8 reg, keep, set; } sstar_emac_init[] = {
+	{ SSTAR_EMAC1, 0x3a, 0x00, 0x00 },
+	{ SSTAR_EMAC1, 0x3b, 0x00, 0x01 },
+	{ SSTAR_EMAC1, 0x00, 0xff, 0x10 },
+	{ SSTAR_EMAC1, 0x39, 0xff, 0x01 },
+	{ SSTAR_CLKGEN, 0x84, 0x00, 0x00 },
+	{ SSTAR_SCGPCTRL, 0x54, 0x00, 0x00 },
+	{ SSTAR_SCGPCTRL, 0x56, 0x00, 0x00 },
+	{ SSTAR_ALBANY1, 0xb4, 0x00, 0x02 },
+	{ SSTAR_ALBANY1, 0x4f, 0x00, 0x02 },
+	{ SSTAR_ALBANY1, 0x51, 0x00, 0x01 },
+	{ SSTAR_ALBANY1, 0x77, 0x00, 0x18 },
+	{ SSTAR_ALBANY0, 0x72, 0x00, 0xa0 },
+	{ SSTAR_ALBANY1, 0xfc, 0x00, 0x00 },
+	{ SSTAR_ALBANY1, 0xfd, 0x00, 0x00 },
+	{ SSTAR_ALBANY2, 0xa1, 0x00, 0x80 },
+	{ SSTAR_ALBANY1, 0xcc, 0x00, 0x40 },
+	{ SSTAR_ALBANY1, 0xbb, 0x00, 0x04 },
+	{ SSTAR_ALBANY2, 0x3a, 0x00, 0x00 },
+	{ SSTAR_ALBANY2, 0xf1, 0x00, 0x00 },
+	{ SSTAR_ALBANY2, 0x8a, 0x00, 0x01 },
+	{ SSTAR_ALBANY1, 0x3b, 0x00, 0x01 },
+	{ SSTAR_ALBANY1, 0xc4, 0x00, 0x44 },
+	{ SSTAR_ALBANY2, 0x80, 0x0f, 0x30 },
+	{ SSTAR_ALBANY2, 0xc5, 0x00, 0x00 },
+	{ SSTAR_ALBANY2, 0x30, 0x00, 0x43 },
+	{ SSTAR_ALBANY2, 0x39, 0x00, 0x41 },
+	{ SSTAR_ALBANY2, 0xf2, 0x00, 0xf5 },
+	{ SSTAR_ALBANY2, 0xf3, 0x00, 0x0d },
+	{ SSTAR_ALBANY0, 0x79, 0x00, 0xd0 },
+	{ SSTAR_ALBANY0, 0x77, 0x00, 0x5a },
+	{ SSTAR_ALBANY0, 0x2d, 0x00, 0x7c },
+	{ SSTAR_ALBANY2, 0xe8, 0x00, 0x06 },
+	{ SSTAR_ALBANY0, 0x2b, 0x00, 0x00 },
+	{ SSTAR_ALBANY2, 0xe8, 0x00, 0x00 },
+	{ SSTAR_ALBANY0, 0x2b, 0x00, 0x00 },
+	{ SSTAR_ALBANY2, 0xe8, 0x00, 0x06 },
+	{ SSTAR_ALBANY0, 0xaa, 0x00, 0x1c },
+	{ SSTAR_ALBANY0, 0xac, 0x00, 0x1c },
+	{ SSTAR_ALBANY0, 0xad, 0x00, 0x1c },
+	{ SSTAR_ALBANY0, 0xae, 0x00, 0x1c },
+	{ SSTAR_ALBANY0, 0xaf, 0x00, 0x1c },
+	{ SSTAR_ALBANY2, 0xe8, 0x00, 0x00 },
+	{ SSTAR_ALBANY0, 0xaa, 0x00, 0x1c },
+	{ SSTAR_ALBANY0, 0xab, 0x00, 0x28 },
+	{ SSTAR_ALBANY1, 0xf5, 0x00, 0x02 },
+	{ SSTAR_ALBANY1, 0x0f, 0x00, 0xc9 },
+	{ SSTAR_ALBANY1, 0x89, 0x00, 0x50 },
+	{ SSTAR_ALBANY1, 0x8b, 0x00, 0x80 },
+	{ SSTAR_ALBANY1, 0x8e, 0x00, 0x0e },
+	{ SSTAR_ALBANY1, 0x90, 0x00, 0x04 },
+	{ SSTAR_ALBANY1, 0xc7, 0x00, 0x80 },
+};
+
+static void sstar_emac_power_on(void)
+{
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(sstar_emac_init); i++) {
+		ulong a = SSTAR_RIU8(sstar_emac_init[i].bank, sstar_emac_init[i].reg);
+
+		writeb((readb(a) & sstar_emac_init[i].keep) | sstar_emac_init[i].set, a);
+	}
+}
+
 int board_init(void)
 {
+	sstar_emac_power_on();
 	return 0;
 }
 
