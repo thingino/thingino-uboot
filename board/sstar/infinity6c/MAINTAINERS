@@ -5,5 +5,6 @@ F:	board/sstar/infinity6c/
 F:	include/configs/sstar-infinity6c.h
 F:	configs/sstar_infinity6c_defconfig
 F:	configs/tapo_c120_defconfig
+F:	configs/anpviz_n803_defconfig
 F:	arch/arm/dts/sstar-infinity6c*
 F:	drivers/spi/sstar_fsp.c

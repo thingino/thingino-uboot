@@ -833,7 +833,8 @@ dtb-$(CONFIG_ARCH_MX7ULP) += imx7ulp-com.dtb \
 	imx7ulp-evk.dtb
 
 dtb-$(CONFIG_ARCH_SSTAR) += sstar-infinity6c-ssc377d.dtb \
-	sstar-infinity6c-ssc377-tapo-c120.dtb
+	sstar-infinity6c-ssc377-tapo-c120.dtb \
+	sstar-infinity6c-ssc378qe-n803.dtb
 
 dtb-$(CONFIG_ARCH_IMX8) += \
 	fsl-imx8qm-apalis.dtb \
