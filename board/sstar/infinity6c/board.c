@@ -6,8 +6,11 @@
 #include <init.h>
 #include <net.h>
 #include <stdio.h>
+#include <asm/global_data.h>
 #include <asm/io.h>
 #include <bootm.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 /* the chip's unique ID: OTP bank 2 (RIU 0x101f00), registers 0x7c to 0x7f */
 #define SSTAR_OTP2_UID		0x1f203ff0
@@ -151,6 +154,12 @@ static void sstar_emac_power_on(void)
 
 int board_init(void)
 {
+	/*
+	 * The kernel's ATAGS go at the start of DRAM, as the vendor U-Boot puts
+	 * them. Left at 0, bootm writes them to the boot ROM's address and hands
+	 * the kernel 0 for them.
+	 */
+	gd->bd->bi_boot_params = CFG_SYS_SDRAM_BASE + 0x100;
 	sstar_emac_power_on();
 	return 0;
 }
