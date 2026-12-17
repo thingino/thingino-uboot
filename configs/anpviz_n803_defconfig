@@ -14,3 +14,15 @@ CONFIG_USE_BOOTARGS=y
 CONFIG_BOOTARGS="console=ttyS0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:0x4F000(BOOT),0x1000(ENV),0x200000(KERNEL),0xD10000(rootfs),0xA0000(data) LX_MEM=0x10000000 mma_heap=mma_heap_name0,miu=0,sz=0xa600000 mma_memblock_remove=1 cma=2M"
 # The microSD slot is not driven on this board (see its device tree)
 # CONFIG_MMC is not set
+# Room: the OEM table gives UBOOT 0x19000 (100 KiB) and its sector shares a
+# 64 KiB erase block with the IPL, so the image fits the entry as it is.
+# The N803's kernels are .xz (CONFIG_XZ decodes them), and without the SD
+# slot there is no FAT to read. Its NOR is a GigaDevice; Winbond stays for
+# qemu-bench's ssc378qe machine, which models a W25Q128.
+# CONFIG_LZMA is not set
+# CONFIG_SPI_FLASH_XMC is not set
+# CONFIG_CMD_FAT is not set
+# CONFIG_FS_FAT is not set
+# CONFIG_FAT_WRITE is not set
+# CONFIG_CMD_FS_GENERIC is not set
+# CONFIG_CMD_MII is not set

@@ -7,6 +7,7 @@
 #include <net.h>
 #include <stdio.h>
 #include <asm/io.h>
+#include <bootm.h>
 
 /* the chip's unique ID: OTP bank 2 (RIU 0x101f00), registers 0x7c to 0x7f */
 #define SSTAR_OTP2_UID		0x1f203ff0
@@ -23,6 +24,45 @@ static u64 sstar_chip_uid(void)
 	for (i = 0; i < 4; i++)
 		uid |= (u64)(readl(SSTAR_OTP2_UID + i * 4) & 0xffff) << (16 * i);
 	return uid;
+}
+
+/*
+ * The BDMA engines (two groups of four channels, 0x80 apart; RIU register N at
+ * N * 4): register 1 holds a channel's interrupt flag (bit 2, write 1 to
+ * clear) and register 3 its interrupt enable (bit 1).
+ */
+static const ulong sstar_bdma_bases[] = { 0x1f200400, 0x1f201600 };
+#define SSTAR_BDMA_CHANNELS	4
+#define SSTAR_BDMA_INT		BIT(2)
+#define SSTAR_BDMA_INT_EN	BIT(1)
+
+/*
+ * The boot chain's BDMA transfers (IPL_CUST reads U-Boot from the NOR by BDMA)
+ * leave a channel's interrupt flag set. The vendor U-Boot reads the NOR by
+ * BDMA too and leaves the engines clean; this one does not use them, and the
+ * vendor kernel's BDMA interrupt handler takes the first channel whose flag
+ * is set as the one that finished, whether or not the kernel started it: a
+ * stale flag is a NULL dereference in HalBdma_ISR as soon as the media stack
+ * runs its first transfer. Hand Linux the engines idle.
+ */
+void board_quiesce_devices(void)
+{
+	int g, c, stale = 0;
+
+	for (g = 0; g < ARRAY_SIZE(sstar_bdma_bases); g++) {
+		for (c = 0; c < SSTAR_BDMA_CHANNELS; c++) {
+			ulong ch = sstar_bdma_bases[g] + c * 0x80;
+
+			if (readw(ch + 1 * 4) & SSTAR_BDMA_INT) {
+				writew(SSTAR_BDMA_INT, ch + 1 * 4);
+				stale++;
+			}
+			clrbits_le16(ch + 3 * 4, SSTAR_BDMA_INT_EN);
+		}
+	}
+	if (stale)
+		printf("BDMA:  cleared %d stale interrupt flag%s\n", stale,
+		       stale == 1 ? "" : "s");
 }
 
 int board_init(void)
