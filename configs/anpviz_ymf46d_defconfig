@@ -1,0 +1,53 @@
+#include <configs/sstar_infinity6c_defconfig>
+CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc377d-ymf46d"
+# The vendor IPL_CUST loads U-Boot from the UBOOT entry of the unit's own
+# partition table, 0x1c000 (112 KiB) at 0x12000, which the start of the
+# chip keeps (it is never rewritten); u-boot.img must fit it. U-Boot needs
+# no network for the kernel: board_init powers the EMAC and its PHY, and
+# misc_init_r writes the env's ethaddr into the EMAC, as the OEM U-Boot does
+# CONFIG_NET is not set
+# Every YMF46D has a GigaDevice GD25Q128
+# CONFIG_SPI_FLASH_BOYA is not set
+# CONFIG_SPI_FLASH_EON is not set
+# CONFIG_SPI_FLASH_FMSH is not set
+# CONFIG_SPI_FLASH_ISSI is not set
+# CONFIG_SPI_FLASH_MACRONIX is not set
+# CONFIG_SPI_FLASH_NORMEM is not set
+# CONFIG_SPI_FLASH_PUYA is not set
+# CONFIG_SPI_FLASH_SILICONKAISER is not set
+# CONFIG_SPI_FLASH_WINBOND is not set
+# CONFIG_SPI_FLASH_XMC is not set
+# CONFIG_SPI_FLASH_XTX is not set
+# CONFIG_SPI_FLASH_ZBIT is not set
+# Thingino's fixed NOR layout, as on the Tapo C120: boot 320K, env 64K,
+# backup 64K, kernel 3072K, rootfs 7168K, data to the end, all 16M
+CONFIG_ENV_OFFSET=0x50000
+CONFIG_BOOTDELAY=1
+CONFIG_USE_BOOTCOMMAND=y
+CONFIG_BOOTCOMMAND="setenv bootargs console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:320k(boot),64k(env),64k(backup),3072k(kernel),7168k(rootfs),5696k(data),16384k@0(all) LX_MEM=${memlx} mma_heap=mma_heap_name0,miu=0,sz=${memsz} mma_memblock_remove=1 cma=2M; sf probe 0; sf read 0x21000000 0x70000 0x300000; bootm 0x21000000"
+# Thingino's YMF46D MMA carve-out, 70 MiB, as its kernel command line has it
+CONFIG_SSTAR_MMA_SIZE=0x4600000
+# The microSD slot: its supply on pad 45, the SD0 pinmux, card detect on 22
+CONFIG_DM_GPIO=y
+CONFIG_SSTAR_GPIO=y
+CONFIG_DM_REGULATOR=y
+CONFIG_DM_REGULATOR_FIXED=y
+CONFIG_PINCTRL=y
+CONFIG_PINCTRL_SINGLE=y
+# SD-card recovery: autoupdate-uboot.bin, autoupdate-full.bin
+CONFIG_CMD_SDUPDATE=y
+CONFIG_SDUPDATE_BOOT_SIZE=0x50000
+CONFIG_BOARD_LATE_INIT=y
+# To fit the slot: the vendor kernels need bootm with xz or lzma only, so
+# no distro boot, no gzip, and none of the commands for other image kinds
+# CONFIG_BOOTSTD is not set
+# CONFIG_CMD_BOOTFLOW is not set
+# CONFIG_GZIP is not set
+# CONFIG_CMD_ELF is not set
+# CONFIG_CMD_FDT is not set
+# CONFIG_CMD_LOADS is not set
+# CONFIG_CMD_XIMG is not set
+# CONFIG_CMD_RANDOM is not set
+# The unit's IPL, IPL_CUST and partition table, before the UBOOT slot,
+# stay as the unit has them: sdupdate writes from 0x12000 on
+CONFIG_SDUPDATE_KEEP=0x12000

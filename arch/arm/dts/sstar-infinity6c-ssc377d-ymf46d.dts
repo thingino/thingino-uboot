@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * Anjvision YMF46D (board MC-F46D-V2): SSC377D with 128 MiB, a 16 MiB
+ * GigaDevice GD25Q128 NOR, the internal 10/100 PHY and a microSD slot.
+ */
+/dts-v1/;
+
+#include "sstar-infinity6c.dtsi"
+
+/ {
+	model = "Anjvision YMF46D";
+	compatible = "anjvision,ymf46d", "sstar,ssc377d", "sstar,infinity6c";
+
+	memory@20000000 {
+		device_type = "memory";
+		reg = <0x20000000 0x8000000>;
+	};
+
+	/*
+	 * The microSD slot's supply, switched by pad 45 (PAD_FUART_RTS), as
+	 * on the Tapo C120: the OEM kernel's slot-pwr-pad is 0x2d here too.
+	 * Low for on is taken from the C120; not seen on this board.
+	 */
+	vmmc_sd: regulator-vmmc-sd {
+		compatible = "regulator-fixed";
+		regulator-name = "vmmc-sd";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpio 45 0>;
+		startup-delay-us = <1000>;
+		off-on-delay-us = <30000>;
+	};
+};
+
+/* the microSD slot (the OEM's SDIO IP 1) */
+&sdmmc {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sd0_pins>;
+	vmmc-supply = <&vmmc_sd>;
+	/* pad 22 (PAD_PM_SD_CDZ), low with a card in */
+	cd-gpios = <&gpio 22 1>;
+	status = "okay";
+};
