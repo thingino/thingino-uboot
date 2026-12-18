@@ -50,6 +50,32 @@
 			status = "disabled";
 		};
 
+		/*
+		 * The PADTOP bank's mode fields (16-bit registers on a 32-bit
+		 * stride). A state is the fields it sets, as
+		 * <byte offset, value, mask>.
+		 */
+		padtop: pinctrl@1f207800 {
+			compatible = "pinctrl-single";
+			reg = <0x1f207800 0x200>;
+			pinctrl-single,register-width = <16>;
+			pinctrl-single,function-mask = <0xffff>;
+			pinctrl-single,bit-per-mux;
+
+			/* SD0 mode 1 (register 0x61 bit 0): the SD pads 15 to 20 */
+			sd0_pins: sd0-pins {
+				pinctrl-single,bits = <0x184 0x0001 0x0001>;
+			};
+		};
+
+		/* the PADGPIO bank: one register per pad, the vendor's numbers */
+		gpio: gpio@1f207c00 {
+			compatible = "sstar,infinity6c-gpio";
+			reg = <0x1f207c00 0x200>;
+			gpio-controller;
+			#gpio-cells = <2>;
+		};
+
 		/* the internal PHY's IEEE registers, register n at 4 * n */
 		ephy_mdio: mdio@1f2a3000 {
 			compatible = "sstar,infinity6c-ephy-mdio";

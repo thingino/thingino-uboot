@@ -15,9 +15,28 @@
 		device_type = "memory";
 		reg = <0x20000000 0x4000000>;
 	};
+
+	/*
+	 * The microSD slot's supply, switched by pad 45 (PAD_FUART_RTS), low
+	 * for on (the OEM's slot-pwr-pad). Left undriven, as the boot chain
+	 * leaves it, the card answers CMD0 and CMD8 but stays busy in ACMD41.
+	 * 30 ms off is the OEM's off delay.
+	 */
+	vmmc_sd: regulator-vmmc-sd {
+		compatible = "regulator-fixed";
+		regulator-name = "vmmc-sd";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpio 45 0>;
+		startup-delay-us = <1000>;
+		off-on-delay-us = <30000>;
+	};
 };
 
 /* the microSD slot (the OEM's slot 1) */
 &sdmmc {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sd0_pins>;
+	vmmc-supply = <&vmmc_sd>;
 	status = "okay";
 };

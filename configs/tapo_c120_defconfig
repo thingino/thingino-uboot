@@ -15,3 +15,13 @@ CONFIG_BOOTCOMMAND="setenv bootargs console=ttyS0,115200 panic=20 root=/dev/mtdb
 CONFIG_SSTAR_MMA_SIZE=0x1600000
 # What OpenIPC U-Boot left in the EMAC, as Thingino on this board expects
 CONFIG_SSTAR_DEFAULT_ETHADDR="00:00:23:34:45:66"
+# The microSD slot's supply is a fixed regulator on pad 45 (the dts), so
+# the mmc core powers the card before it talks to it
+CONFIG_DM_GPIO=y
+CONFIG_SSTAR_GPIO=y
+CONFIG_CMD_GPIO=y
+CONFIG_DM_REGULATOR=y
+CONFIG_DM_REGULATOR_FIXED=y
+# and the SD pads are put in SD0 mode by the slot's pinctrl state
+CONFIG_PINCTRL=y
+CONFIG_PINCTRL_SINGLE=y

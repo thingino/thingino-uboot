@@ -320,6 +320,14 @@ config MCP230XX_GPIO
 	  - MCP23S17
 	  - MCP23S18
 
+config SSTAR_GPIO
+	bool "SigmaStar Infinity6C pad GPIO driver"
+	depends on DM_GPIO && ARCH_SSTAR
+	help
+	  Support for the pad GPIOs of the SigmaStar Infinity6C (SSC377,
+	  SSC378): input, output and level on the pads of the PADGPIO bank,
+	  numbered as the vendor numbers them.
+
 config MSCC_SGPIO
 	bool "Microsemi Serial GPIO driver"
 	depends on DM_GPIO && SOC_VCOREIII
