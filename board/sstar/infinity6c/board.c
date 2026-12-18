@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
+#include <linux/sizes.h>
 #include <bootm.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -175,12 +176,30 @@ int misc_init_r(void)
 	u64 uid = sstar_chip_uid();
 	bool have_uid = uid && uid != ~0ULL;
 	char serial[17];
+	char num[12];
 	u8 mac[6];
 	u64 h;
 
 	if (have_uid && !env_get("serial#")) {
 		snprintf(serial, sizeof(serial), "%016llx", uid);
 		env_set("serial#", serial);
+	}
+	/*
+	 * The vendor kernel's memory, as the vendor U-Boot sets it: LX_MEM is
+	 * the DRAM, the MMA carve-out the board's or the vendor's table.
+	 */
+	if (!env_get("memlx")) {
+		snprintf(num, sizeof(num), "0x%lx", (ulong)gd->ram_size);
+		env_set("memlx", num);
+	}
+	if (!env_get("memsz")) {
+		ulong mma = CONFIG_SSTAR_MMA_SIZE;
+
+		if (!mma)
+			mma = gd->ram_size >= SZ_256M ? 0x0a000000 :
+			      gd->ram_size >= SZ_128M ? 0x04600000 : 0x02000000;
+		snprintf(num, sizeof(num), "0x%lx", mma);
+		env_set("memsz", num);
 	}
 	if (!env_get("ethaddr")) {
 		if (IS_ENABLED(CONFIG_NET) && have_uid) {

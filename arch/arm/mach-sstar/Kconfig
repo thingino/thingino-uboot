@@ -24,4 +24,17 @@ config SSTAR_DEFAULT_ETHADDR
 	  which Thingino recognizes as no real address: a board moving from it
 	  sets that here to keep what its Linux saw.
 
+config SSTAR_MMA_SIZE
+	hex "The vendor kernel's MMA carve-out (memsz), 0 for the vendor's table"
+	default 0x0
+	help
+	  The vendor 5.10 kernel takes its memory from the command line:
+	  LX_MEM, the DRAM it may use, and the MMA heap the media drivers
+	  allocate from (mma_heap=...,sz=). The vendor U-Boot puts them in
+	  ${memlx} and ${memsz} from the DRAM it finds, and the environment
+	  Thingino writes builds bootargs from those two. U-Boot sets them
+	  the same way when the environment has none: memlx is the DRAM
+	  size, and memsz this value, or with 0 the vendor's table (64 MiB:
+	  32 MiB, 128 MiB: 70 MiB, 256 MiB: 160 MiB).
+
 endif
