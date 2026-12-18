@@ -2,9 +2,16 @@
 CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc377-tapo-c120"
 # The C120 has no Ethernet: its Wi-Fi is a USB dongle U-Boot does not drive
 # CONFIG_NET is not set
-# Boot on its own: OpenIPC's bootcmd when the environment has none, 1 s to stop it
+# Thingino's fixed NOR layout, as its sysupgrade and full images expect it:
+# boot 320K (IPL, IPL_CUST and this U-Boot), env 64K, backup 64K (cfg-backup),
+# kernel 3072K, rootfs 7168K, data (the jffs2 overlay) to the end, all 16M.
+# The firmware build writes the same table into the env it flashes; this
+# default is what boots when that env is missing or corrupt.
+CONFIG_ENV_OFFSET=0x50000
 CONFIG_BOOTDELAY=1
 CONFIG_USE_BOOTCOMMAND=y
-CONFIG_BOOTCOMMAND="sf probe 0; sf read 0x21000000 0x50000 0x200000; bootm 0x21000000"
+CONFIG_BOOTCOMMAND="sf probe 0; sf read 0x21000000 0x70000 0x300000; bootm 0x21000000"
+CONFIG_USE_BOOTARGS=y
+CONFIG_BOOTARGS="console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:320k(boot),64k(env),64k(backup),3072k(kernel),7168k(rootfs),5696k(data),16384k@0(all) LX_MEM=0x4000000 mma_heap=mma_heap_name0,miu=0,sz=0x1600000 mma_memblock_remove=1 cma=2M"
 # What OpenIPC U-Boot left in the EMAC, as Thingino on this board expects
 CONFIG_SSTAR_DEFAULT_ETHADDR="00:00:23:34:45:66"
