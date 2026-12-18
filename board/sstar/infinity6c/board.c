@@ -2,6 +2,7 @@
 /*
  * SigmaStar Infinity6C boards.
  */
+#include <command.h>
 #include <env.h>
 #include <init.h>
 #include <net.h>
@@ -229,3 +230,17 @@ int misc_init_r(void)
 	}
 	return 0;
 }
+
+#ifdef CONFIG_BOARD_LATE_INIT
+/*
+ * SD-card recovery, as Thingino's own U-Boot runs it at power-on: an
+ * autoupdate-*.bin on the card is flashed unless disable_sd is set. A slot
+ * whose card detect reads empty costs nothing here.
+ */
+int board_late_init(void)
+{
+	if (IS_ENABLED(CONFIG_CMD_SDUPDATE) && env_get_yesno("disable_sd") != 1)
+		run_command("sdupdate", 0);
+	return 0;
+}
+#endif

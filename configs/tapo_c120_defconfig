@@ -25,3 +25,8 @@ CONFIG_DM_REGULATOR_FIXED=y
 # and the SD pads are put in SD0 mode by the slot's pinctrl state
 CONFIG_PINCTRL=y
 CONFIG_PINCTRL_SINGLE=y
+# SD-card recovery as Thingino's own U-Boot does it: autoupdate-uboot.bin to
+# the boot partition, autoupdate-full.bin to the chip, at power-on
+CONFIG_CMD_SDUPDATE=y
+CONFIG_SDUPDATE_BOOT_SIZE=0x50000
+CONFIG_BOARD_LATE_INIT=y

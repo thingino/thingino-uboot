@@ -1786,6 +1786,20 @@ config CMD_SDRAM
 	  SDRAM has an EEPROM with information that can be read using the
 	  I2C bus. This is only available on some boards.
 
+config CMD_SDUPDATE
+	bool "sdupdate"
+	depends on CMD_SF && CMD_FAT && CMD_MMC && FAT_WRITE
+	help
+	  Flash autoupdate-uboot.bin (to the boot area) and
+	  autoupdate-full.bin (to the whole chip) from the SD card's first
+	  FAT partition, as Thingino's own U-Boot does, marking each done
+	  on the card so it runs once.
+
+config SDUPDATE_BOOT_SIZE
+	hex "Size of the boot area autoupdate-uboot.bin is written to"
+	depends on CMD_SDUPDATE
+	default 0x40000
+
 config CMD_SF
 	bool "sf"
 	depends on DM_SPI_FLASH || SPI_FLASH

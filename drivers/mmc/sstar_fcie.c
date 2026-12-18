@@ -15,7 +15,9 @@
  * between it and the 12 MHz boot clock (bit 6 of that register, and the
  * SDIO bit of SC_GP_CTRL, the second register) are set once at probe.
  *
- * Card power, card detect and the pads are left as the boot chain set them.
+ * Card power (vmmc-supply) and the pads (pinctrl) come from the device tree,
+ * as does card detect (cd-gpios); without them the slot is left as the boot
+ * chain set it and taken to hold a card.
  */
 
 #include <cpu_func.h>
@@ -24,6 +26,7 @@
 #include <mmc.h>
 #include <phys2bus.h>
 #include <asm/cache.h>
+#include <asm/gpio.h>
 #include <asm/io.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
@@ -119,6 +122,7 @@ struct sstar_fcie {
 	void __iomem *clkgen;
 	u16 sd_mode;
 	unsigned int nrc_us;
+	struct gpio_desc cd_gpio;	/* optional: cd-gpios */
 };
 
 static void fcie_writew(struct sstar_fcie *h, u16 val, unsigned int reg)
@@ -341,7 +345,12 @@ static int sstar_fcie_set_ios(struct udevice *dev)
 
 static int sstar_fcie_get_cd(struct udevice *dev)
 {
-	return 1;
+	struct sstar_fcie *h = dev_get_priv(dev);
+
+	/* without cd-gpios the slot is taken to hold a card */
+	if (!CONFIG_IS_ENABLED(DM_GPIO) || !dm_gpio_is_valid(&h->cd_gpio))
+		return 1;
+	return dm_gpio_get_value(&h->cd_gpio);
 }
 
 static const struct dm_mmc_ops sstar_fcie_ops = {
@@ -377,6 +386,10 @@ static int sstar_fcie_probe(struct udevice *dev)
 		return ret;
 	cfg->host_caps &= MMC_MODE_1BIT | MMC_MODE_4BIT | MMC_MODE_HS |
 			  MMC_MODE_HS_52MHz;
+
+	if (CONFIG_IS_ENABLED(DM_GPIO))
+		gpio_request_by_name(dev, "cd-gpios", 0, &h->cd_gpio,
+				     GPIOD_IS_IN);
 
 	fcie_reset(h);
 	fcie_writew(h, 0, FCIE_MIE_INT_EN);

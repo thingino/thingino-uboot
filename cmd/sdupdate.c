@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * sdupdate: flash an image from the SD card's first FAT partition, as
+ * Thingino's own U-Boot does (its 2013.07 cmd_sdupdate.c; the card side
+ * is documented in thingino-firmware's docs/firmware/camera-recovery.md):
+ *
+ *   autoupdate-uboot.bin   written over the boot area (CONFIG_SDUPDATE_BOOT_SIZE)
+ *   autoupdate-full.bin    written over the whole chip, which is erased first
+ *
+ * After a write the matching autoupdate-*.done is written to the card, and
+ * a file whose .done exists is skipped, so the card can stay in. The board
+ * resets after a full update.
+ *
+ * Unlike the 2013.07 command, an image is checked before anything is
+ * erased: it must fit the area it goes to, and on SigmaStar it must carry
+ * the IPL's flash-chip record at 0x9000, which every boot container has.
+ * A file that fails a check is reported and left alone.
+ */
+
+#include <command.h>
+#include <dm.h>
+#include <env.h>
+#include <mapmem.h>
+#include <spi_flash.h>
+#include <stdio.h>
+#include <vsprintf.h>
+#include <linux/string.h>
+
+#define AU_UBOOT	"autoupdate-uboot.bin"
+#define AU_FULL		"autoupdate-full.bin"
+
+#define SSTAR_SFDCIS_OFF	0x9000
+#define SSTAR_SFDCIS_MAGIC	"MSTARSEMIUSFDCIS"
+
+static ulong sdu_addr(void)
+{
+	return env_get_hex("baseaddr", CONFIG_SYS_LOAD_ADDR);
+}
+
+static ulong sdu_flash_size(void)
+{
+	struct udevice *dev;
+	struct spi_flash *flash;
+	ulong len = env_get_hex("flash_len", 0);
+
+	if (len)
+		return len;
+	if (uclass_get_device(UCLASS_SPI_FLASH, 0, &dev))
+		return 0;
+	flash = dev_get_uclass_priv(dev);
+	return flash ? flash->size : 0;
+}
+
+static int sdu_run(const char *fmt, ...)
+{
+	char cmd[128];
+	va_list args;
+
+	va_start(args, fmt);
+	vsnprintf(cmd, sizeof(cmd), fmt, args);
+	va_end(args);
+	return run_command(cmd, 0);
+}
+
+static int sdu_check(ulong addr, ulong size, ulong room)
+{
+	if (size > room) {
+		printf("SDU:   image is 0x%lx bytes, the area 0x%lx; not written\n",
+		       size, room);
+		return -1;
+	}
+	if (IS_ENABLED(CONFIG_ARCH_SSTAR)) {
+		const char *p = map_sysmem(addr + SSTAR_SFDCIS_OFF, 16);
+		int bad = size < SSTAR_SFDCIS_OFF + 16 ||
+			  memcmp(p, SSTAR_SFDCIS_MAGIC, 16);
+
+		unmap_sysmem(p);
+		if (bad) {
+			printf("SDU:   no flash-chip record at 0x%x: not a boot image; not written\n",
+			       SSTAR_SFDCIS_OFF);
+			return -1;
+		}
+	}
+	return 0;
+}
+
+/* 0: nothing to do, 1: written, -1: failed */
+static int sdu_flash(const char *file, const char *done, ulong room)
+{
+	ulong addr = sdu_addr(), size;
+
+	if (done && !sdu_run("fatload mmc 0:1 %lx %s 1", addr, done)) {
+		printf("SDU:   %s exists, %s skipped\n", done, file);
+		return 0;
+	}
+	if (sdu_run("fatload mmc 0:1 %lx %s 1", addr, file))
+		return 0;
+
+	printf("SDU:   loading %s\n", file);
+	if (sdu_run("fatload mmc 0:1 %lx %s", addr, file)) {
+		printf("SDU:   cannot load %s\n", file);
+		return -1;
+	}
+	size = env_get_hex("filesize", 0);
+	if (sdu_check(addr, size, room))
+		return -1;
+
+	printf("SDU:   erasing 0x%lx bytes of flash\n", room);
+	if (sdu_run("sf probe 0") || sdu_run("sf erase 0 %lx", room)) {
+		printf("SDU:   erase failed\n");
+		return -1;
+	}
+	printf("SDU:   writing 0x%lx bytes\n", size);
+	if (sdu_run("sf write %lx 0 %lx", addr, size)) {
+		printf("SDU:   write failed\n");
+		return -1;
+	}
+	if (done && sdu_run("fatwrite mmc 0:1 %lx %s 1", addr, done))
+		printf("SDU:   cannot write %s; the update will run again\n", done);
+	printf("SDU:   %s written\n", file);
+	return 1;
+}
+
+static int do_sdupdate(struct cmd_tbl *cmdtp, int flag, int argc,
+		       char *const argv[])
+{
+	ulong chip = sdu_flash_size();
+	int ret;
+
+	if (!chip) {
+		printf("SDU:   no SPI flash\n");
+		return CMD_RET_FAILURE;
+	}
+	if (sdu_run("mmc dev 0") || sdu_run("mmc rescan"))
+		return CMD_RET_FAILURE;
+
+	if (argc > 1) {
+		if (!strcmp(argv[1], "0"))
+			ret = sdu_flash(AU_UBOOT, "autoupdate-uboot.done",
+					CONFIG_SDUPDATE_BOOT_SIZE);
+		else if (!strcmp(argv[1], "1"))
+			ret = sdu_flash(AU_FULL, "autoupdate-full.done", chip);
+		else
+			ret = sdu_flash(argv[1], NULL, chip);
+		return ret < 0 ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
+	}
+
+	ret = sdu_flash(AU_UBOOT, "autoupdate-uboot.done",
+			CONFIG_SDUPDATE_BOOT_SIZE);
+	if (ret < 0)
+		return CMD_RET_FAILURE;
+	ret = sdu_flash(AU_FULL, "autoupdate-full.done", chip);
+	if (ret > 0) {
+		printf("SDU:   full update done, resetting\n");
+		run_command("reset", 0);
+	}
+	return ret < 0 ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
+}
+
+U_BOOT_CMD(
+	sdupdate, 2, 0, do_sdupdate,
+	"flash an image from the SD card",
+	"         - " AU_UBOOT " to the boot area, then " AU_FULL " to the chip\n"
+	"sdupdate 0       - " AU_UBOOT " only\n"
+	"sdupdate 1       - " AU_FULL " only\n"
+	"sdupdate <file>  - <file> to the chip, with no .done flag"
+);

@@ -38,5 +38,7 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&sd0_pins>;
 	vmmc-supply = <&vmmc_sd>;
+	/* pad 22 (PAD_PM_SD_CDZ), low with a card in */
+	cd-gpios = <&gpio 22 1>;
 	status = "okay";
 };
