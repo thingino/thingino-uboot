@@ -84,7 +84,14 @@
 			#size-cells = <0>;
 			status = "disabled";
 
+			/*
+			 * The internal PHY's ID registers read 0, so it is
+			 * never probed; state the ID the vendor kernel gives it
+			 * in software, which binds the generic PHY driver.
+			 */
 			emac_phy: ethernet-phy@0 {
+				compatible = "ethernet-phy-id1111.2222",
+					     "ethernet-phy-ieee802.3-c22";
 				reg = <0>;
 			};
 		};

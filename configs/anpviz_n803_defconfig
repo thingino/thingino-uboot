@@ -26,3 +26,6 @@ CONFIG_BOOTARGS="console=ttyS0,115200 panic=20 root=/dev/mtdblock3 rootfstype=sq
 # CONFIG_FAT_WRITE is not set
 # CONFIG_CMD_FS_GENERIC is not set
 # CONFIG_CMD_MII is not set
+CONFIG_DM_GPIO=y
+CONFIG_SSTAR_GPIO=y
+CONFIG_PHY_ETHERNET_ID=y
