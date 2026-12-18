@@ -1800,6 +1800,16 @@ config SDUPDATE_BOOT_SIZE
 	depends on CMD_SDUPDATE
 	default 0x40000
 
+config SDUPDATE_KEEP
+	hex "Bytes at the start of the chip sdupdate never writes"
+	depends on CMD_SDUPDATE
+	default 0x0
+	help
+	  sdupdate neither erases nor writes this many bytes at the start of
+	  the chip, and skips an image's bytes there: for a board whose
+	  vendor IPL and partition table must stay as the unit has them. A
+	  multiple of the flash's erase size, below SDUPDATE_BOOT_SIZE.
+
 config CMD_SF
 	bool "sf"
 	depends on DM_SPI_FLASH || SPI_FLASH

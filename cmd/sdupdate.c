@@ -7,6 +7,7 @@
  *   autoupdate-uboot.bin   written over the boot area (CONFIG_SDUPDATE_BOOT_SIZE)
  *   autoupdate-full.bin    written over the whole chip, which is erased first
  *
+ * After a full write the unit's ethaddr is put into the image's env.
  * After a write the matching autoupdate-*.done is written to the card, and
  * a file whose .done exists is skipped, so the card can stay in. The board
  * resets after a full update.
@@ -15,6 +16,11 @@
  * erased: it must fit the area it goes to, and on SigmaStar it must carry
  * the IPL's flash-chip record at 0x9000, which every boot container has.
  * A file that fails a check is reported and left alone.
+ *
+ * CONFIG_SDUPDATE_KEEP bytes at the start of the chip are never erased or
+ * written: a board whose IPL and partition table must stay as the unit has
+ * them (the vendor's own, which this U-Boot is loaded by) keeps them, and an
+ * image's bytes there are skipped. Both areas then start past them.
  */
 
 #include <command.h>
@@ -25,6 +31,7 @@
 #include <stdio.h>
 #include <vsprintf.h>
 #include <linux/string.h>
+#include <net.h>
 
 #define AU_UBOOT	"autoupdate-uboot.bin"
 #define AU_FULL		"autoupdate-full.bin"
@@ -49,6 +56,16 @@ static ulong sdu_flash_size(void)
 		return 0;
 	flash = dev_get_uclass_priv(dev);
 	return flash ? flash->size : 0;
+}
+
+/* a legacy uImage header (its magic, big-endian) where the IPL loads U-Boot */
+static bool sdu_uimage_at(ulong addr)
+{
+	const u8 *p = map_sysmem(addr, 4);
+	bool ok = p[0] == 0x27 && p[1] == 0x05 && p[2] == 0x19 && p[3] == 0x56;
+
+	unmap_sysmem(p);
+	return ok;
 }
 
 static int sdu_run(const char *fmt, ...)
@@ -85,8 +102,36 @@ static int sdu_check(ulong addr, ulong size, ulong room)
 }
 
 /* 0: nothing to do, 1: written, -1: failed */
+/*
+ * After a full image: its env is what boots next, but it does not know the
+ * unit. Load it from the image in RAM and put the unit's ethaddr back, so a
+ * card recovery keeps the address the unit had (a board with no fallback
+ * MAC would otherwise come up without one).
+ */
+static void sdu_keep_ethaddr(ulong addr, ulong size)
+{
+#ifdef CONFIG_ENV_IS_IN_SPI_FLASH
+	const char *e = env_get("ethaddr");
+	char mac[ARP_HLEN_ASCII + 1];
+
+	if (!e || size < CONFIG_ENV_OFFSET + CONFIG_ENV_SIZE)
+		return;
+	strlcpy(mac, e, sizeof(mac));
+	if (sdu_run("env import -d -c %lx %x", addr + CONFIG_ENV_OFFSET,
+		    CONFIG_ENV_SIZE)) {
+		printf("SDU:   the image has no env; the unit's is kept as it was\n");
+		return;
+	}
+	if (sdu_run("setenv -f ethaddr %s", mac) || sdu_run("saveenv"))
+		printf("SDU:   cannot keep ethaddr %s\n", mac);
+	else
+		printf("SDU:   the image's env, with ethaddr %s kept\n", mac);
+#endif
+}
+
 static int sdu_flash(const char *file, const char *done, ulong room)
 {
+	const uint keep = CONFIG_SDUPDATE_KEEP;
 	ulong addr = sdu_addr(), size;
 
 	if (done && !sdu_run("fatload mmc 0:1 %lx %s 1", addr, done)) {
@@ -104,20 +149,33 @@ static int sdu_flash(const char *file, const char *done, ulong room)
 	size = env_get_hex("filesize", 0);
 	if (sdu_check(addr, size, room))
 		return -1;
+	if (size <= keep) {
+		printf("SDU:   image ends inside the kept 0x%x bytes; not written\n",
+		       keep);
+		return -1;
+	}
+	if (keep && !sdu_uimage_at(addr + keep)) {
+		printf("SDU:   no U-Boot image at 0x%x, where it is loaded from; not written\n",
+		       keep);
+		return -1;
+	}
 
-	printf("SDU:   erasing 0x%lx bytes of flash\n", room);
-	if (sdu_run("sf probe 0") || sdu_run("sf erase 0 %lx", room)) {
+	printf("SDU:   erasing 0x%lx bytes of flash at 0x%x\n", room - keep, keep);
+	if (sdu_run("sf probe 0") ||
+	    sdu_run("sf erase %x %lx", keep, room - keep)) {
 		printf("SDU:   erase failed\n");
 		return -1;
 	}
-	printf("SDU:   writing 0x%lx bytes\n", size);
-	if (sdu_run("sf write %lx 0 %lx", addr, size)) {
+	printf("SDU:   writing 0x%lx bytes at 0x%x\n", size - keep, keep);
+	if (sdu_run("sf write %lx %x %lx", addr + keep, keep, size - keep)) {
 		printf("SDU:   write failed\n");
 		return -1;
 	}
 	if (done && sdu_run("fatwrite mmc 0:1 %lx %s 1", addr, done))
 		printf("SDU:   cannot write %s; the update will run again\n", done);
 	printf("SDU:   %s written\n", file);
+	if (room > CONFIG_SDUPDATE_BOOT_SIZE)
+		sdu_keep_ethaddr(addr, size);
 	return 1;
 }
 
