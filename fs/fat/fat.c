@@ -1194,7 +1194,13 @@ static int fat_itr_next(fat_itr *itr)
 			continue;
 
 		if (dent->attr & ATTR_VOLUME) {
-			if ((dent->attr & ATTR_VFAT) == ATTR_VFAT &&
+			/*
+			 * A long-name slot has exactly ATTR_VFAT, as Linux
+			 * checks it. A slot of 0xff (erased media) has every
+			 * attribute bit and a sequence number of 63: taken as
+			 * a long name, it swallows the entries after it.
+			 */
+			if (dent->attr == ATTR_VFAT &&
 			    (dent->nameext.name[0] & LAST_LONG_ENTRY_MASK)) {
 				/* long file name */
 				dent = extract_vfat_name(itr);

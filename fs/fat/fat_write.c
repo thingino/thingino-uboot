@@ -1687,7 +1687,7 @@ static int delete_dentry_link(fat_itr *itr)
 	itr->dent = itr->dent_start;
 	itr->remaining = itr->dent_rem;
 	/* Delete long name */
-	if ((itr->dent->attr & ATTR_VFAT) == ATTR_VFAT &&
+	if (itr->dent->attr == ATTR_VFAT &&
 	    (itr->dent->nameext.name[0] & LAST_LONG_ENTRY_MASK)) {
 		ret = delete_long_name(itr);
 		if (ret)
