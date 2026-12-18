@@ -131,7 +131,8 @@ static int do_sdupdate(struct cmd_tbl *cmdtp, int flag, int argc,
 		printf("SDU:   no SPI flash\n");
 		return CMD_RET_FAILURE;
 	}
-	if (sdu_run("mmc dev 0") || sdu_run("mmc rescan"))
+	/* one card init, as the 2013.07 command does it */
+	if (sdu_run("mmc rescan"))
 		return CMD_RET_FAILURE;
 
 	if (argc > 1) {
