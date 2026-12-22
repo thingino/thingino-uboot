@@ -2,10 +2,10 @@
 CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc378de-b8a83"
 # The vendor IPL_CUST loads U-Boot from the UBOOT entry of the unit's own
 # partition table, 0x1c000 (112 KiB) at 0x12000, which the start of the
-# chip keeps (it is never rewritten); u-boot.img must fit it. U-Boot needs
-# no network for the kernel: board_init powers the EMAC and its PHY, and
-# misc_init_r writes the env's ethaddr into the EMAC, as the OEM U-Boot does
-# CONFIG_NET is not set
+# chip keeps (it is never rewritten); u-boot.img must fit it. The network
+# (dhcp, tftpboot, ping) is the base config's: board_init powers the EMAC and
+# its PHY and sets its EMAC1 bank, and misc_init_r writes the env's ethaddr
+# into the EMAC, as the OEM U-Boot does
 # Thingino's fixed NOR layout, as on the Tapo C120: boot 320K, env 64K,
 # backup 64K, kernel 3072K, rootfs 7168K, data to the end, all 16M
 CONFIG_ENV_OFFSET=0x50000
@@ -38,3 +38,17 @@ CONFIG_BOARD_LATE_INIT=y
 # The unit's IPL, IPL_CUST and partition table, before the UBOOT slot,
 # stay as the unit has them: sdupdate writes from 0x12000 on
 CONFIG_SDUPDATE_KEEP=0x12000
+# Room for the network in the 112 KiB slot: what boot, sdupdate (env import,
+# fatload, fatwrite, sf, mmc) and tftpboot do not use
+# CONFIG_LZMA is not set
+# CONFIG_CMD_MII is not set
+# CONFIG_CMD_MDIO is not set
+# CONFIG_CMD_PINMUX is not set
+# CONFIG_CMD_LOADB is not set
+# CONFIG_CMD_ITEST is not set
+# CONFIG_CMD_BDI is not set
+# CONFIG_CMD_BLOCK_CACHE is not set
+# CONFIG_CMD_EXPORTENV is not set
+# CONFIG_CMD_FS_GENERIC is not set
+# CONFIG_BOOTP_DNS is not set
+# CONFIG_BOOTP_HOSTNAME is not set
