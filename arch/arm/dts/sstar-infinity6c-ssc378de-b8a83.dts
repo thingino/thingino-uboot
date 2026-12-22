@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * Anpviz B8A83 (IPC-B8A83WD-S, the MC-A85 module in a bullet housing):
+ * SSC378DE with 128 MiB, a 16 MiB GigaDevice GD25Q128 NOR, the internal
+ * 10/100 PHY and a microSD slot. The boot set is the YMF46D's (IPL_CUST
+ * 0xd000, UBOOT 0x12000), and the SD slot uses the same pads.
+ */
+/dts-v1/;
+
+#include "sstar-infinity6c.dtsi"
+
+/ {
+	model = "Anpviz B8A83";
+	compatible = "anpviz,b8a83", "sstar,ssc378de", "sstar,infinity6c";
+
+	memory@20000000 {
+		device_type = "memory";
+		reg = <0x20000000 0x8000000>;
+	};
+
+	/*
+	 * The microSD slot's supply, switched by pad 45 (PAD_FUART_RTS), as
+	 * on the YMF46D and the Tapo C120: the OEM slot-pwr-pad is 0x2d.
+	 * Low for on is taken from the C120; not yet seen on this board.
+	 */
+	vmmc_sd: regulator-vmmc-sd {
+		compatible = "regulator-fixed";
+		regulator-name = "vmmc-sd";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpio 45 0>;
+		startup-delay-us = <1000>;
+		off-on-delay-us = <30000>;
+	};
+};
+
+/* the microSD slot (the OEM's SDIO IP 1) */
+&sdmmc {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sd0_pins>;
+	vmmc-supply = <&vmmc_sd>;
+	/* pad 22 (PAD_PM_SD_CDZ), low with a card in */
+	cd-gpios = <&gpio 22 1>;
+	status = "okay";
+};
