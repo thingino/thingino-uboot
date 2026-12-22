@@ -9,5 +9,6 @@ F:	configs/anpviz_n803_defconfig
 F:	configs/anpviz_b8a83_defconfig
 F:	configs/anpviz_n801b_defconfig
 F:	configs/anpviz_mca85_defconfig
+F:	configs/anpviz_ymf46d_defconfig
 F:	arch/arm/dts/sstar-infinity6c*
 F:	drivers/spi/sstar_fsp.c
