@@ -79,7 +79,7 @@ void board_quiesce_devices(void)
  * clocks, the EMAC1 bank's RX descriptor mode and RX shift, and the PHY's
  * analog power-up. Each entry is an 8-bit RIU register: bank, register,
  * the bits kept, the bits set. On an N803 under the OEM U-Boot every one
- * of these reads back as this table leaves it.
+ * of the clock and PHY entries reads back as this table leaves it.
  */
 #define SSTAR_RIU8(bank, reg)	(0x1f000000 + (bank) * 0x200 + ((reg) << 1) - ((reg) & 1))
 #define SSTAR_CLKGEN		0x1038
@@ -92,8 +92,31 @@ void board_quiesce_devices(void)
 static const struct { u16 bank; u8 reg, keep, set; } sstar_emac_init[] = {
 	{ SSTAR_EMAC1, 0x3a, 0x00, 0x00 },
 	{ SSTAR_EMAC1, 0x3b, 0x00, 0x01 },
-	{ SSTAR_EMAC1, 0x00, 0xff, 0x10 },
+	/*
+	 * The rest of the EMAC1 ("JULIAN") bank as the vendor's 5.10 driver
+	 * sets it (MHal_EMAC_HW_init(), MHal_EMAC_Write_JULIAN_0100()), for
+	 * an at91-style driver: interface MII, RX shift, MIU out of reset
+	 * (0x00-0x01); MIU priority, interrupt masks clear (0x02-0x03);
+	 * receive through the descriptor ring, no checksum offload, no
+	 * delayed RX interrupt (0x04-0x05: without bit 0 the MAC fills one
+	 * contiguous buffer and RX stops after a few frames); TX threshold,
+	 * TX hang, RX FIFO, MIU out-of-range and burst-16 fixes (0x36-0x37);
+	 * TX underrun fix (0x39, from MHal_EMAC_Power_On_Clk()). The vendor's
+	 * TX queue (0x49 bit 7) stays off: this driver sends a frame at a time.
+	 * 0x38 bit 1 and 0xd2 bit 0 are in no vendor source seen; the values
+	 * tested on silicon have them, so they stay.
+	 */
+	{ SSTAR_EMAC1, 0x00, 0xc0, 0x15 },
+	{ SSTAR_EMAC1, 0x01, 0x00, 0xf0 },
+	{ SSTAR_EMAC1, 0x02, 0x00, 0x08 },
+	{ SSTAR_EMAC1, 0x03, 0x00, 0x00 },
+	{ SSTAR_EMAC1, 0x04, 0x00, 0x01 },
+	{ SSTAR_EMAC1, 0x05, 0x00, 0x00 },
+	{ SSTAR_EMAC1, 0x36, 0x0b, 0x44 },
+	{ SSTAR_EMAC1, 0x37, 0xc0, 0x32 },
+	{ SSTAR_EMAC1, 0x38, 0xff, 0x03 },
 	{ SSTAR_EMAC1, 0x39, 0xff, 0x01 },
+	{ SSTAR_EMAC1, 0xd2, 0xff, 0x01 },
 	{ SSTAR_CLKGEN, 0x84, 0x00, 0x00 },
 	{ SSTAR_SCGPCTRL, 0x54, 0x00, 0x00 },
 	{ SSTAR_SCGPCTRL, 0x56, 0x00, 0x00 },
