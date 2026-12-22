@@ -1,0 +1,36 @@
+#include <configs/sstar_infinity6c_defconfig>
+CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc378de-n801b"
+# The N803's OEM layout: the environment is the ENV entry of the IPL's
+# table, 4 KiB at 0x4f000, between the boot area and the kernel at 0x50000
+CONFIG_ENV_OFFSET=0x4F000
+CONFIG_ENV_SIZE=0x1000
+CONFIG_ENV_SECT_SIZE=0x1000
+# Boot on its own, 1 s to stop it: the kernel from 0x50000, read where the
+# OEM U-Boot reads it, with the command line of Thingino's N801B kernels
+# (128 MiB, the MC-A85's 70 MiB MMA carve-out). A valid OEM environment
+# overrides this: its bootcmd reads the kernel by partition name, which
+# this build has no mtdparts for, and stops at the prompt. Before the first
+# boot, set bootcmd in it to the one below, and bootargs too unless the
+# kernel forces its own command line, as Thingino's do.
+CONFIG_BOOTDELAY=1
+CONFIG_USE_BOOTCOMMAND=y
+CONFIG_BOOTCOMMAND="sf probe 0; sf read 0x23000000 0x50000 0x200000; bootm 0x23000000"
+CONFIG_USE_BOOTARGS=y
+CONFIG_BOOTARGS="console=ttyS0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:0x4F000(BOOT),0x1000(ENV),0x200000(KERNEL),0xD10000(rootfs),0xA0000(data) LX_MEM=0x8000000 mma_heap=mma_heap_name0,miu=0,sz=0x4600000 mma_memblock_remove=1 cma=2M"
+# No microSD slot on this board: no MMC, no FAT. Recovery is the network
+# (dhcp, tftpboot, ping) from the console, which the base config has.
+# CONFIG_MMC is not set
+# Room: the OEM table gives UBOOT 0x19000 (100 KiB), and the space after
+# it up to the ENV entry holds OEM data, so the image fits the entry as it
+# is. The kernels are .xz (CONFIG_XZ decodes them). Its NOR is a
+# GigaDevice; Winbond stays for boards with a W25Q128.
+# CONFIG_LZMA is not set
+# CONFIG_SPI_FLASH_XMC is not set
+# CONFIG_CMD_FAT is not set
+# CONFIG_FS_FAT is not set
+# CONFIG_FAT_WRITE is not set
+# CONFIG_CMD_FS_GENERIC is not set
+# CONFIG_CMD_MII is not set
+CONFIG_DM_GPIO=y
+CONFIG_SSTAR_GPIO=y
+CONFIG_PHY_ETHERNET_ID=y
