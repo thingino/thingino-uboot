@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * Anpviz MC-A85 (IPC-D3B83B-S turret): the 8 MP module (SSC378DE + GC8613)
+ * in a turret housing with no microSD slot. The same SoC, boot set and
+ * memory split as the B8A83 bullet, without the SD.
+ *
+ * No microSD slot on this housing: recovery is TFTP from the U-Boot console.
+ */
+/dts-v1/;
+
+#include "sstar-infinity6c.dtsi"
+
+/ {
+	model = "Anpviz MC-A85";
+	compatible = "anpviz,mc-a85", "sstar,ssc378de", "sstar,infinity6c";
+
+	memory@20000000 {
+		device_type = "memory";
+		reg = <0x20000000 0x8000000>;
+	};
+};
+
+&emac {
+	status = "okay";
+};
+
+&ephy_mdio {
+	status = "okay";
+};

@@ -1,0 +1,33 @@
+#include <configs/sstar_infinity6c_defconfig>
+CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc378de-mca85"
+# The vendor IPL_CUST loads U-Boot from the UBOOT entry of the unit's own
+# partition table, 0x1c000 (112 KiB) at 0x12000, which the start of the
+# chip keeps (it is never rewritten); u-boot.img must fit it. The network
+# (dhcp, tftpboot, ping) is the base config's: board_init powers the EMAC and
+# its PHY and sets its EMAC1 bank, and misc_init_r writes the env's ethaddr
+# into the EMAC, as the OEM U-Boot does
+# Thingino's fixed NOR layout, as on the Tapo C120: boot 320K, env 64K,
+# backup 64K, kernel 3072K, rootfs 7168K, data to the end, all 16M
+CONFIG_ENV_OFFSET=0x50000
+CONFIG_BOOTDELAY=1
+CONFIG_USE_BOOTCOMMAND=y
+CONFIG_BOOTCOMMAND="setenv bootargs console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:320k(boot),64k(env),64k(backup),3072k(kernel),7168k(rootfs),5696k(data),16384k@0(all) LX_MEM=${memlx} mma_heap=mma_heap_name0,miu=0,sz=${memsz} mma_memblock_remove=1 cma=2M; sf probe 0; sf read 0x21000000 0x70000 0x300000; bootm 0x21000000"
+# Thingino's MC-A85 module MMA carve-out, 70 MiB, as its kernel command line has it
+CONFIG_SSTAR_MMA_SIZE=0x4600000
+# No microSD slot on the turret: MMC off, no sdupdate. Recovery is TFTP
+# from the U-Boot console.
+# CONFIG_MMC is not set
+# CONFIG_CMD_FAT is not set
+# CONFIG_FS_FAT is not set
+# CONFIG_FAT_WRITE is not set
+# To fit the slot: the vendor kernels need only bootm with xz, so
+# no distro boot, no gzip, and none of the commands for other image kinds
+# CONFIG_LZMA is not set
+# CONFIG_BOOTSTD is not set
+# CONFIG_CMD_BOOTFLOW is not set
+# CONFIG_GZIP is not set
+# CONFIG_CMD_ELF is not set
+# CONFIG_CMD_FDT is not set
+# CONFIG_CMD_LOADS is not set
+# CONFIG_CMD_XIMG is not set
+# CONFIG_CMD_RANDOM is not set
