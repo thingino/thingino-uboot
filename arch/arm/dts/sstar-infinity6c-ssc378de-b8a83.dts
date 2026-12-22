@@ -43,3 +43,12 @@
 	cd-gpios = <&gpio 22 1>;
 	status = "okay";
 };
+
+/* the EMAC on the internal PHY, for dhcp and tftpboot */
+&emac {
+	status = "okay";
+};
+
+&ephy_mdio {
+	status = "okay";
+};
