@@ -1,17 +1,15 @@
 #include <configs/sstar_infinity6c_defconfig>
 CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc378qe-n803"
-# The OEM layout: the environment is the ENV entry of the IPL's table,
-# 4 KiB at 0x4f000, between the boot area and the kernel at 0x50000
-CONFIG_ENV_OFFSET=0x4F000
-CONFIG_ENV_SIZE=0x1000
-CONFIG_ENV_SECT_SIZE=0x1000
-# Boot on its own, 1 s to stop it: the kernel from 0x50000, read where the
-# OEM U-Boot reads it, with the command line Thingino's N803 kernels run with
+# Thingino's fixed NOR layout, as on the other Infinity6C boards: boot 320K,
+# env 64K, backup 64K, kernel 3072K, rootfs 7168K, data to the end, all 16M.
+# The OEM's 4 KiB ENV entry (0x4f000) is inside the boot partition, past the
+# UBOOT entry's end (0x29000), and is never written.
+CONFIG_ENV_OFFSET=0x50000
 CONFIG_BOOTDELAY=1
 CONFIG_USE_BOOTCOMMAND=y
-CONFIG_BOOTCOMMAND="sf probe 0; sf read 0x23000000 0x50000 0x200000; bootm 0x23000000"
-CONFIG_USE_BOOTARGS=y
-CONFIG_BOOTARGS="console=ttyS0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:0x4F000(BOOT),0x1000(ENV),0x200000(KERNEL),0xD10000(rootfs),0xA0000(data) LX_MEM=0x10000000 mma_heap=mma_heap_name0,miu=0,sz=0xa600000 mma_memblock_remove=1 cma=2M"
+CONFIG_BOOTCOMMAND="setenv bootargs console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:320k(boot),64k(env),64k(backup),3072k(kernel),7168k(rootfs),5696k(data),16384k@0(all) LX_MEM=${memlx} mma_heap=mma_heap_name0,miu=0,sz=${memsz} mma_memblock_remove=1 cma=2M; sf probe 0; sf read 0x21000000 0x70000 0x300000; bootm 0x21000000"
+# Thingino's N803 MMA carve-out, 166 MiB, as its kernel command line has it
+CONFIG_SSTAR_MMA_SIZE=0xa600000
 # The microSD slot is not driven on this board (see its device tree)
 # CONFIG_MMC is not set
 # Room: the OEM table gives UBOOT 0x19000 (100 KiB) and its sector shares a

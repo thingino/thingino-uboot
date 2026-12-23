@@ -3,7 +3,7 @@
  * Anpviz N801B (the N-series turret module, OEM "Camera-N801B"): SSC378DE
  * with 128 MiB, a 16 MiB GigaDevice GD25Q128 NOR, Ethernet through the
  * internal PHY and a GalaxyCore GC8613. The N803's boot set and flash
- * layout (UBOOT 0x10000, ENV 0x4f000), and no microSD slot: recovery
+ * layout (UBOOT 0x10000), and no microSD slot: recovery
  * is TFTP from the U-Boot console.
  */
 /dts-v1/;
