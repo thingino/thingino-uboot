@@ -834,6 +834,7 @@ dtb-$(CONFIG_ARCH_MX7ULP) += imx7ulp-com.dtb \
 
 dtb-$(CONFIG_ARCH_SSTAR) += sstar-infinity6c-ssc377d.dtb \
 	sstar-infinity6c-ssc377-tapo-c120.dtb \
+	sstar-infinity6c-ssc377d-mcl12d2.dtb \
 	sstar-infinity6c-ssc377d-ymf46d.dtb \
 	sstar-infinity6c-ssc378de-b8a83.dtb \
 	sstar-infinity6c-ssc378de-mca85.dtb \
