@@ -1789,6 +1789,8 @@ config CMD_SDRAM
 config CMD_SDUPDATE
 	bool "sdupdate"
 	depends on CMD_SF && CMD_FAT && CMD_MMC && FAT_WRITE
+	depends on LEGACY_IMAGE_FORMAT
+	select CRC16 if ARCH_SSTAR
 	help
 	  Flash autoupdate-uboot.bin (to the boot area) and
 	  autoupdate-full.bin (to the whole chip) from the SD card's first
