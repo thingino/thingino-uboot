@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * Anjvision YMF46D (board MC-F46D-V2): SSC377D with 128 MiB, a 16 MiB
- * GigaDevice GD25Q128 NOR, the internal 10/100 PHY and a microSD slot.
+ * UVision MCA85 (sold as the Anpviz IPC-B8A83WD-S bullet and, without a
+ * microSD slot, the IPC-D3B83B-S turret): SSC378DE with 128 MiB, a 16 MiB
+ * GigaDevice GD25Q128 NOR, the internal 10/100 PHY and a microSD slot. The
+ * boot set is the MCF46D's (IPL_CUST 0xd000, UBOOT 0x12000), and the SD
+ * slot uses the same pads. On the turret, recovery is TFTP from the console.
  */
 /dts-v1/;
 
 #include "sstar-infinity6c.dtsi"
 
 / {
-	model = "Anjvision YMF46D";
-	compatible = "anjvision,ymf46d", "sstar,ssc377d", "sstar,infinity6c";
+	model = "UVision MCA85";
+	compatible = "uvision,mca85", "sstar,ssc378de", "sstar,infinity6c";
 
 	memory@20000000 {
 		device_type = "memory";
@@ -18,8 +21,8 @@
 
 	/*
 	 * The microSD slot's supply, switched by pad 45 (PAD_FUART_RTS), as
-	 * on the Tapo C120: the OEM kernel's slot-pwr-pad is 0x2d here too.
-	 * Low for on is taken from the C120; not seen on this board.
+	 * on the MCF46D and the Tapo C120: the OEM slot-pwr-pad is 0x2d.
+	 * Low for on is taken from the C120; not yet seen on this board.
 	 */
 	vmmc_sd: regulator-vmmc-sd {
 		compatible = "regulator-fixed";

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * Uvision MC800S5 (sold as the Anjvision JM800S5_AF PTZ): SSC378DE with
+ * UVision MC800S5 (sold as the Anjvision JM800S5_AF PTZ): SSC378DE with
  * 256 MiB, a 16 MiB GigaDevice GD25Q128 NOR, the internal 10/100 PHY and a
- * microSD slot. The boot set is the YMF46D's, byte for byte (UBOOT 0x12000),
+ * microSD slot. The boot set is the MCF46D's, byte for byte (UBOOT 0x12000),
  * and the SD slot uses the same pads.
  */
 /dts-v1/;
@@ -10,7 +10,7 @@
 #include "sstar-infinity6c.dtsi"
 
 / {
-	model = "Uvision MC800S5";
+	model = "UVision MC800S5";
 	compatible = "uvision,mc800s5", "sstar,ssc378de", "sstar,infinity6c";
 
 	memory@20000000 {

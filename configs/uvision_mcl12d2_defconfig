@@ -6,7 +6,7 @@ CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc377d-mcl12d2"
 # (dhcp, tftpboot, ping) is the base config's: board_init powers the EMAC and
 # its PHY and sets its EMAC1 bank, and misc_init_r writes the env's ethaddr
 # into the EMAC, as the OEM U-Boot does
-# Both MC-L12D2 units seen have a GigaDevice GD25Q128
+# Both MCL12D2 units seen have a GigaDevice GD25Q128
 # CONFIG_SPI_FLASH_BOYA is not set
 # CONFIG_SPI_FLASH_EON is not set
 # CONFIG_SPI_FLASH_FMSH is not set
@@ -25,7 +25,7 @@ CONFIG_ENV_OFFSET=0x50000
 CONFIG_BOOTDELAY=1
 CONFIG_USE_BOOTCOMMAND=y
 CONFIG_BOOTCOMMAND="setenv bootargs console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:320k(boot),64k(env),64k(backup),3072k(kernel),7168k(rootfs),5696k(data),16384k@0(all) LX_MEM=${memlx} mma_heap=mma_heap_name0,miu=0,sz=${memsz} mma_memblock_remove=1 cma=2M; sf probe 0; sf read 0x21000000 0x70000 0x300000; bootm 0x21000000"
-# Thingino's MC-L12D2 MMA carve-out, 71.3 MiB, as its kernel command line has it
+# Thingino's MCL12D2 MMA carve-out, 71.3 MiB, as its kernel command line has it
 CONFIG_SSTAR_MMA_SIZE=0x4750000
 # The microSD slot: its supply on pad 45, the SD0 pinmux, card detect on 22
 CONFIG_DM_GPIO=y

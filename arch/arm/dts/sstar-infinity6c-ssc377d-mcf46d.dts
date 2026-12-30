@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * Anpviz B8A83 (IPC-B8A83WD-S, the MC-A85 module in a bullet housing):
- * SSC378DE with 128 MiB, a 16 MiB GigaDevice GD25Q128 NOR, the internal
- * 10/100 PHY and a microSD slot. The boot set is the YMF46D's (IPL_CUST
- * 0xd000, UBOOT 0x12000), and the SD slot uses the same pads.
+ * UVision MCF46D (sold as the Anpviz IPC-B8A63WD-S): SSC377D with 128 MiB, a
+ * 16 MiB GigaDevice GD25Q128 NOR, the internal 10/100 PHY and a microSD slot.
  */
 /dts-v1/;
 
 #include "sstar-infinity6c.dtsi"
 
 / {
-	model = "Anpviz B8A83";
-	compatible = "anpviz,b8a83", "sstar,ssc378de", "sstar,infinity6c";
+	model = "UVision MCF46D";
+	compatible = "uvision,mcf46d", "sstar,ssc377d", "sstar,infinity6c";
 
 	memory@20000000 {
 		device_type = "memory";
@@ -20,8 +18,8 @@
 
 	/*
 	 * The microSD slot's supply, switched by pad 45 (PAD_FUART_RTS), as
-	 * on the YMF46D and the Tapo C120: the OEM slot-pwr-pad is 0x2d.
-	 * Low for on is taken from the C120; not yet seen on this board.
+	 * on the Tapo C120: the OEM kernel's slot-pwr-pad is 0x2d here too.
+	 * Low for on is taken from the C120; not seen on this board.
 	 */
 	vmmc_sd: regulator-vmmc-sd {
 		compatible = "regulator-fixed";

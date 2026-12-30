@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * Uvision MC-L12D2 (sold as the Jennov JL12D2 PTZ): SSC377D with 128 MiB, a
+ * UVision MCL12D2 (sold as the Jennov JL12D2 PTZ): SSC377D with 128 MiB, a
  * 16 MiB GigaDevice GD25Q128 NOR, the internal 10/100 PHY and a microSD slot.
- * The boot set is the YMF46D's, byte for byte (UBOOT 0x12000), and the SD slot
+ * The boot set is the MCF46D's, byte for byte (UBOOT 0x12000), and the SD slot
  * uses the same pads.
  */
 /dts-v1/;
@@ -10,7 +10,7 @@
 #include "sstar-infinity6c.dtsi"
 
 / {
-	model = "Uvision MC-L12D2";
+	model = "UVision MCL12D2";
 	compatible = "uvision,mcl12d2", "sstar,ssc377d", "sstar,infinity6c";
 
 	memory@20000000 {

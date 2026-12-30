@@ -1,18 +1,31 @@
 #include <configs/sstar_infinity6c_defconfig>
-CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc378de-b8a83"
+CONFIG_DEFAULT_DEVICE_TREE="sstar-infinity6c-ssc377d-mcf46d"
 # The vendor IPL_CUST loads U-Boot from the UBOOT entry of the unit's own
 # partition table, 0x1c000 (112 KiB) at 0x12000, which the start of the
 # chip keeps (it is never rewritten); u-boot.img must fit it. The network
 # (dhcp, tftpboot, ping) is the base config's: board_init powers the EMAC and
 # its PHY and sets its EMAC1 bank, and misc_init_r writes the env's ethaddr
 # into the EMAC, as the OEM U-Boot does
+# Every MCF46D has a GigaDevice GD25Q128
+# CONFIG_SPI_FLASH_BOYA is not set
+# CONFIG_SPI_FLASH_EON is not set
+# CONFIG_SPI_FLASH_FMSH is not set
+# CONFIG_SPI_FLASH_ISSI is not set
+# CONFIG_SPI_FLASH_MACRONIX is not set
+# CONFIG_SPI_FLASH_NORMEM is not set
+# CONFIG_SPI_FLASH_PUYA is not set
+# CONFIG_SPI_FLASH_SILICONKAISER is not set
+# CONFIG_SPI_FLASH_WINBOND is not set
+# CONFIG_SPI_FLASH_XMC is not set
+# CONFIG_SPI_FLASH_XTX is not set
+# CONFIG_SPI_FLASH_ZBIT is not set
 # Thingino's fixed NOR layout, as on the Tapo C120: boot 320K, env 64K,
 # backup 64K, kernel 3072K, rootfs 7168K, data to the end, all 16M
 CONFIG_ENV_OFFSET=0x50000
 CONFIG_BOOTDELAY=1
 CONFIG_USE_BOOTCOMMAND=y
 CONFIG_BOOTCOMMAND="setenv bootargs console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs ro init=/init mtdparts=NOR_FLASH:320k(boot),64k(env),64k(backup),3072k(kernel),7168k(rootfs),5696k(data),16384k@0(all) LX_MEM=${memlx} mma_heap=mma_heap_name0,miu=0,sz=${memsz} mma_memblock_remove=1 cma=2M; sf probe 0; sf read 0x21000000 0x70000 0x300000; bootm 0x21000000"
-# Thingino's MC-A85 module MMA carve-out, 70 MiB, as its kernel command line has it
+# Thingino's MCF46D MMA carve-out, 70 MiB, as its kernel command line has it
 CONFIG_SSTAR_MMA_SIZE=0x4600000
 # The microSD slot: its supply on pad 45, the SD0 pinmux, card detect on 22
 CONFIG_DM_GPIO=y

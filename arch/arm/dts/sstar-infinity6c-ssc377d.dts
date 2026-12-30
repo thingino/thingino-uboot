@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * SigmaStar SSC377D, 128 MiB (the JL12D2 and qemu-bench's ssc377d machine).
+ * SigmaStar SSC377D, 128 MiB (the MCL12D2 and qemu-bench's ssc377d machine).
  */
 /dts-v1/;
 
