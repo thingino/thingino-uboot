@@ -19,7 +19,12 @@
  * is. Where the IPL and IPL_CUST are written too, they must be whole and
  * must know the unit's flash chip. A full image must also hold a whole Linux
  * uImage, and a squashfs that ends inside the file.
- * A file that fails a check is reported and left alone.
+ * A file that fails a check is reported and not written.
+ *
+ * With both files on the card the full image goes first, and alone: it has a
+ * U-Boot of its own. If it is refused, autoupdate-uboot.bin is written. Either
+ * may bring a U-Boot that does not check, so the other file is marked done
+ * before the erase; if the card does not keep the mark, nothing is written.
  *
  * CONFIG_SDUPDATE_KEEP bytes at the start of the chip are never erased or
  * written: a board whose IPL and partition table must stay as the unit has
@@ -405,8 +410,13 @@ static void sdu_keep_ethaddr(ulong addr, ulong size)
 #endif
 }
 
-/* 0: nothing to do, 1: written, -1: refused, the flash is as it was, -2: failed */
-static int sdu_flash(const char *file, const char *done, ulong room)
+/*
+ * other: the .done of the card's other file, to write before the erase, or NULL
+ * 0: nothing to do, 1: written, -1: refused, the flash is as it was, -2: failed,
+ * or the other file could not be marked
+ */
+static int sdu_flash(const char *file, const char *done, ulong room,
+		     const char *other)
 {
 	const uint keep = CONFIG_SDUPDATE_KEEP;
 	ulong addr = sdu_addr(), size, end;
@@ -447,6 +457,17 @@ static int sdu_flash(const char *file, const char *done, ulong room)
 		return -1;
 	}
 
+	/*
+	 * read back, behind the image: a worn card may report a write that it
+	 * does not keep
+	 */
+	if (other && (sdu_run("fatwrite mmc 0:1 %lx %s 1", addr, other) ||
+		      sdu_run("fatload mmc 0:1 %lx %s 1", addr + size, other))) {
+		printf("SDU:   cannot write %s; %s not written, leave one file on the card\n",
+		       other, file);
+		return -2;
+	}
+
 	printf("SDU:   erasing 0x%lx bytes of flash at 0x%x\n", room - keep, keep);
 	if (sdu_run("sf erase %x %lx", keep, room - keep)) {
 		printf("SDU:   erase failed\n");
@@ -465,11 +486,18 @@ static int sdu_flash(const char *file, const char *done, ulong room)
 	return 1;
 }
 
+static bool sdu_pending(const char *file, const char *done)
+{
+	return sdu_run("fatload mmc 0:1 %lx %s 1", sdu_addr(), done) &&
+	       !sdu_run("fatload mmc 0:1 %lx %s 1", sdu_addr(), file);
+}
+
 static int do_sdupdate(struct cmd_tbl *cmdtp, int flag, int argc,
 		       char *const argv[])
 {
 	ulong chip = sdu_flash_size();
-	int ret, boot;
+	bool boot, full;
+	int ret;
 
 	if (!chip) {
 		printf("SDU:   no SPI flash\n");
@@ -482,31 +510,38 @@ static int do_sdupdate(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc > 1) {
 		if (!strcmp(argv[1], "0"))
 			ret = sdu_flash(AU_UBOOT, "autoupdate-uboot.done",
-					CONFIG_SDUPDATE_BOOT_SIZE);
+					CONFIG_SDUPDATE_BOOT_SIZE, NULL);
 		else if (!strcmp(argv[1], "1"))
-			ret = sdu_flash(AU_FULL, "autoupdate-full.done", chip);
+			ret = sdu_flash(AU_FULL, "autoupdate-full.done", chip,
+					NULL);
 		else
-			ret = sdu_flash(argv[1], NULL, chip);
+			ret = sdu_flash(argv[1], NULL, chip, NULL);
 		return ret < 0 ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 	}
 
-	/* a full image has its own U-Boot: a refused one does not stop it */
-	boot = sdu_flash(AU_UBOOT, "autoupdate-uboot.done",
-			 CONFIG_SDUPDATE_BOOT_SIZE);
-	if (boot < -1)
-		return CMD_RET_FAILURE;
-	ret = sdu_flash(AU_FULL, "autoupdate-full.done", chip);
+	boot = sdu_pending(AU_UBOOT, "autoupdate-uboot.done");
+	full = sdu_pending(AU_FULL, "autoupdate-full.done");
+
+	ret = sdu_flash(AU_FULL, "autoupdate-full.done", chip,
+			boot ? "autoupdate-uboot.done" : NULL);
 	if (ret > 0) {
 		printf("SDU:   full update done, resetting\n");
 		run_command("reset", 0);
+		return CMD_RET_SUCCESS;
 	}
-	return ret < 0 || boot < 0 ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
+	if (ret < -1)
+		return CMD_RET_FAILURE;
+	if (sdu_flash(AU_UBOOT, "autoupdate-uboot.done",
+		      CONFIG_SDUPDATE_BOOT_SIZE,
+		      full ? "autoupdate-full.done" : NULL) < 0)
+		ret = -1;
+	return ret < 0 ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD(
 	sdupdate, 2, 0, do_sdupdate,
 	"flash an image from the SD card",
-	"         - " AU_UBOOT " to the boot area, then " AU_FULL " to the chip\n"
+	"         - " AU_FULL " to the chip, else " AU_UBOOT " to the boot area\n"
 	"sdupdate 0       - " AU_UBOOT " only\n"
 	"sdupdate 1       - " AU_FULL " only\n"
 	"sdupdate <file>  - <file> to the chip, with no .done flag"

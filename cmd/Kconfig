@@ -1792,10 +1792,10 @@ config CMD_SDUPDATE
 	depends on LEGACY_IMAGE_FORMAT
 	select CRC16 if ARCH_SSTAR
 	help
-	  Flash autoupdate-uboot.bin (to the boot area) and
-	  autoupdate-full.bin (to the whole chip) from the SD card's first
-	  FAT partition, as Thingino's own U-Boot does, marking each done
-	  on the card so it runs once.
+	  Flash autoupdate-full.bin (to the whole chip) or, without a good
+	  one, autoupdate-uboot.bin (to the boot area) from the SD card's
+	  first FAT partition, as Thingino's own U-Boot does, marking them
+	  done on the card so it runs once.
 
 config SDUPDATE_BOOT_SIZE
 	hex "Size of the boot area autoupdate-uboot.bin is written to"
